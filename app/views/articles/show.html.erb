@@ -1,0 +1,66 @@
+<div id="page-content">
+  <h2 class="text-center mt-4"><%= @article.title %></h2>
+
+  <div class="container">
+    <div class="row justify-content-md-center">
+      <div class="col-8 mt-4">
+        <div class="card shadow mb-5 bg-white rounded">
+          <div class="card-header text-center font-italic">
+            by <%= @article.user.username if @article.user %>
+            <%= link_to gravatar_for(@article.user), user_path(@article.user) %>
+          </div>
+
+          <div class="card-body">
+            <div class="card-text text-start">
+              <%= simple_format(@article.description) %>
+            </div>
+
+            <div class="text-center mt-3">
+              <% if logged_in? && (@article.user == current_user || current_user.admin?) %> 
+                <%= link_to "Edit", edit_article_path(@article), class: "btn btn-outline-info me-2" %>
+
+                <!-- Delete button triggers modal -->
+                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#confirmDeleteArticleModal">
+                  Delete
+                </button>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="card-footer text-muted text-center">
+            <small>
+              Created <%= time_ago_in_words(@article.created_at) %> ago,
+              edited <%= time_ago_in_words(@article.updated_at) %> ago
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal for Article -->
+<% if logged_in? && (@article.user == current_user || current_user.admin?) %>
+  <div class="modal fade" id="confirmDeleteArticleModal" tabindex="-1" aria-labelledby="confirmDeleteArticleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title" id="confirmDeleteArticleModalLabel">Confirm Article Deletion</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          Are you sure you want to delete the article "<%= @article.title %>"? This action <strong>cannot be undone</strong>.
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+
+          <%= button_to "Yes, Delete Article",
+                article_path(@article),
+                method: :delete,
+                class: "btn btn-danger",
+                form: { data: { turbo: "false" } } %>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

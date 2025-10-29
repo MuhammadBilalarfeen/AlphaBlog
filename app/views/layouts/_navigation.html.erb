@@ -1,0 +1,110 @@
+<nav class="navbar navbar-expand-lg bg-black navbar-dark">
+  <div class="container-fluid">
+    <!-- Logo -->
+    <%= link_to "ALPHA BLOG", root_path, class: "navbar-brand", id: "logo" %>
+
+    <!-- Hamburger toggle for mobile -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+      aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Navbar links -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <!-- Bloggers link -->
+        <li class="nav-item">
+          <%= link_to "Bloggers", users_path, class: "nav-link" %>
+        </li>
+
+        <!-- Articles dropdown -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownArticles" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Articles
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="navbarDropdownArticles">
+            <% if logged_in? %>
+              <li><%= link_to "Create new article", new_article_path, class: "dropdown-item" %></li>
+            <% end %>
+            <li><%= link_to "View articles", articles_path, class: "dropdown-item" %></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#">Something else here</a></li>
+          </ul>
+        </li>
+
+        <% if logged_in? %>
+          <!-- Profile dropdown -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownProfile" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+             <%= "(Admin)" if current_user.admin? %>  Profile [<%= current_user.username %>]
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="navbarDropdownProfile">
+              <li><%= link_to "View your Profile", user_path(current_user), class: "dropdown-item" %></li>
+              <li><%= link_to "Edit your Profile", edit_user_path(current_user), class: "dropdown-item" %></li>
+            </ul>
+          </li>
+
+          <!-- Delete Account trigger -->
+          <li class="nav-item">
+            <button type="button"
+                    class="nav-link btn btn-link text-danger align-middle"
+                    style="text-decoration: none; cursor: pointer;"
+                    data-bs-toggle="modal"
+                    data-bs-target="#confirmDeleteModal">
+              Delete Account
+            </button>
+          </li>
+
+          <!-- Logout form -->
+          <li class="nav-item">
+            <%= form_with url: logout_path, method: :delete, local: true, html: { class: "d-inline" } do %>
+              <%= submit_tag "Log out",
+                  class: "nav-link btn btn-link align-middle",
+                  style: "text-decoration: none; cursor: pointer;" %>
+            <% end %>
+          </li>
+        <% else %>
+          <!-- Login and Sign up -->
+          <li class="nav-item">
+            <%= link_to 'Log in', login_path, class: "nav-link" %>
+          </li>
+          <li class="nav-item">
+            <%= link_to 'Sign up', signup_path, class: "nav-link" %>
+          </li>
+        <% end %>
+      </ul>
+
+      <!-- Search form -->
+      <%= form_with url: "#", method: :get, class: "d-flex", role: "search", local: true do %>
+        <%= search_field_tag :query, params[:query], class: "form-control me-2", placeholder: "Search", "aria-label": "Search" %>
+        <%= submit_tag "Search", class: "btn btn-outline-success" %>
+      <% end %>
+     </div>
+  </div>
+
+  <% if logged_in? %>
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header bg-danger text-white">
+            <h5 class="modal-title" id="confirmDeleteModalLabel">Confirm Account Deletion</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            Are you sure you want to delete your account? This action <strong>cannot be undone</strong>.
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+
+            <%= button_to "Yes, Delete My Account",
+                  user_path(current_user),
+                  method: :delete,
+                  class: "btn btn-danger",
+                  form: { data: { turbo: "false" } } %>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</nav>
